@@ -31,7 +31,7 @@ button{font:inherit}.app{max-width:820px;min-height:100vh;margin:auto;padding:en
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.glasscard{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:148px;padding:17px 15px;border:1px solid rgba(255,255,255,.36);border-radius:23px;text-align:right;color:white;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 12px 28px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.32);cursor:pointer;transition:transform .18s ease,filter .18s ease;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
 .glasscard:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(130deg,rgba(255,255,255,.28),transparent 46%,rgba(5,10,25,.15));}
 .glasscard:after{content:"";position:absolute;z-index:-1;width:145px;height:145px;left:-55px;bottom:-80px;border:1px solid rgba(255,255,255,.22);border-radius:50%;box-shadow:0 0 0 15px rgba(255,255,255,.06),0 0 0 31px rgba(255,255,255,.04)}
-.glasscard:active{transform:scale(.975);filter:brightness(1.12)}.cardtop{display:flex;align-items:center;justify-content:space-between}.cardicon{display:grid;place-items:center;width:39px;height:39px;border-radius:14px;background:rgba(255,255,255,.19);border:1px solid rgba(255,255,255,.3);font-size:21px;box-shadow:inset 0 1px rgba(255,255,255,.25)}.arrow{font-size:20px;color:rgba(255,255,255,.8)}.cardtitle{font-size:15px;font-weight:700;line-height:1.7;margin-top:17px}.cardmeta{font-size:10px;color:rgba(255,255,255,.78);margin-top:3px}
+.glasscard:active{transform:scale(.975);filter:brightness(1.12)}.cardtop{display:flex;align-items:center;justify-content:space-between}.cardicon{display:grid;place-items:center;width:39px;height:39px;border-radius:14px;background:rgba(255,255,255,.19);border:1px solid rgba(255,255,255,.3);font-size:21px;box-shadow:inset 0 1px rgba(255,255,255,.25)}.arrow{font-size:20px;color:rgba(255,255,255,.8)}.cardtitle{font-size:15px;font-weight:700;line-height:1.7;margin-top:17px}.cardmeta{font-size:10px;color:rgba(255,255,255,.78);margin-top:3px}.searchbox{width:100%;margin:0 0 14px;padding:13px 15px;border:1px solid rgba(255,255,255,.3);border-radius:15px;background:rgba(255,255,255,.13);color:#fff;font:inherit;outline:none}.searchbox::placeholder{color:#d0d8e8}.searchbox:focus{border-color:#fff;background:rgba(255,255,255,.2)} 
 .contentpanel{margin:10px 0 18px;padding:22px 19px;border-radius:24px;background:rgba(255,255,255,.96);box-shadow:0 16px 42px rgba(0,0,0,.22);line-height:2.15;overflow-wrap:anywhere}.contentpanel h1,.contentpanel h2,.contentpanel h3{color:#182238;line-height:1.7}.contentpanel h2{font-size:20px;margin:0 0 12px}.contenttext{white-space:pre-wrap;font-size:15px;color:#334155}.media{display:block;max-width:100%;height:auto;margin:16px auto;border-radius:14px}.media.audio{width:100%}.media.video{width:100%;max-height:380px;background:#101827}.empty{padding:22px;text-align:center;border:1px dashed rgba(255,255,255,.35);border-radius:18px;color:#d7dfed}
 .footer{text-align:center;color:rgba(255,255,255,.58);font-size:10px;padding:28px 0 8px}
 @media(max-width:390px){.app{padding-left:12px;padding-right:12px}.cards{gap:10px}.glasscard{min-height:138px;padding:14px 12px}.hero{padding:20px 17px}.cardtitle{font-size:14px}}
@@ -39,7 +39,7 @@ button{font:inherit}.app{max-width:820px;min-height:100vh;margin:auto;padding:en
 </style></head>
 <body><div class="app">
 <header class="topbar"><button class="navbtn" id="back" aria-label="بازگشت">‹</button><div class="brand"><strong id="barTitle"></strong><div class="crumb" id="crumb">کتابخانه</div></div><button class="navbtn" id="home" aria-label="صفحه اصلی">⌂</button></header>
-<section class="hero" id="hero"></section><section><div class="sectionhead"><h2 id="sectionTitle">فهرست مطالب</h2><span class="count" id="sectionCount"></span></div><div class="cards" id="cards"></div><div id="reader"></div></section>
+<section class="hero" id="hero"></section><section><input id="searchInput" class="searchbox" type="search" placeholder="جستجو در عنوان فصل‌ها و زیر‌فصل‌ها..." autocomplete="off"><div class="sectionhead"><h2 id="sectionTitle">فهرست مطالب</h2><span class="count" id="sectionCount"></span></div><div class="cards" id="cards"></div><div id="reader"></div></section>
 <footer class="footer">نسخه آفلاین کتاب · Navis Book Studio</footer></div>
 <script>
 const B=${data};
@@ -52,9 +52,15 @@ function nodeTitle(n){return String(n?.title||"بدون عنوان")}
 function setText(el,value){el.textContent=value||""}
 function make(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function current(){return stack.length?stack[stack.length-1]:null}
+function nodeChildren(n){return Array.isArray(n?.children)?n.children:(Array.isArray(n?.subchapters)?n.subchapters:[])}
+function nodeText(n){return String(n?.text??n?.content??n?.body??"")}
 function breadcrumb(){return stack.map(nodeTitle).join("  ‹  ")||"کتابخانه"}
 function render(){
- const n=current(), children=n?(Array.isArray(n.children)?n.children:[]):(B.chapters||[]);
+ const n=current(), children=n?nodeChildren(n):(Array.isArray(B.chapters)?B.chapters:(Array.isArray(B.sections)?B.sections:[]));
+ const search=$("searchInput");search.hidden=!!n;
+ const query=!n?search.value.trim().toLocaleLowerCase():"";
+ let entries=children.map(child=>({node:child,path:[child]}));
+ if(query){entries=[];const walk=(nodes,path=[])=>nodes.forEach(item=>{const next=[...path,item];if(nodeTitle(item).toLocaleLowerCase().includes(query))entries.push({node:item,path:next});walk(nodeChildren(item),next)});walk(children)}
  $("back").disabled=stack.length===0;
  setText($("barTitle"),B.title||appName);setText($("crumb"),breadcrumb());
  $("hero").replaceChildren();
@@ -70,25 +76,25 @@ function render(){
  setText($("sectionTitle"),n?"زیرمجموعه‌ها":"فهرست مطالب");
  setText($("sectionCount"),children.length?children.length+" مورد":"");
  $("cards").replaceChildren();$("reader").replaceChildren();
- if(n&&(n.text||n.media?.length))renderContent(n,false);
- children.forEach((child,i)=>{
+ if(n&&(nodeText(n)||n.media?.length))renderContent(n,false);
+ entries.forEach(({node:child,path},i)=>{
   const colors=palettes[i%palettes.length],btn=make("button","glasscard");
   btn.type="button";btn.style.setProperty("--c1",colors[0]);btn.style.setProperty("--c2",colors[1]);
   const top=make("span","cardtop");top.append(make("span","cardicon",icons[i%icons.length]),make("span","arrow","‹"));
   btn.append(top,make("span","cardtitle",nodeTitle(child)));
-  const count=(child.children||[]).length;
-  btn.append(make("span","cardmeta",count?count+" زیرمجموعه":"مشاهده محتوا"));
-  btn.addEventListener("click",()=>{stack.push(child);render();window.scrollTo({top:0,behavior:"smooth"})});
+  const count=nodeChildren(child).length;
+  btn.append(make("span","cardmeta",query?path.map(nodeTitle).join("  ‹  "):(count?count+" زیرمجموعه":"مشاهده محتوا")));
+  btn.addEventListener("click",()=>{stack=query?path.slice():[...stack,child];search.value="";render();window.scrollTo({top:0,behavior:"smooth"})});
   $("cards").append(btn);
  });
- if(!children.length&&!n){$("cards").append(make("div","empty","این کتاب هنوز فهرستی ندارد."))}
- if(n&&!children.length&&!n.text&&!n.media?.length){$("reader").append(make("div","empty","برای این بخش هنوز محتوایی ثبت نشده است."))}
+ if(!entries.length&&!n){$("cards").append(make("div","empty",query?"عنوانی با این عبارت پیدا نشد.":"این کتاب هنوز فهرستی ندارد."))}
+ if(n&&!nodeChildren(n).length&&!nodeText(n)&&!n.media?.length){$("reader").append(make("div","empty","برای این بخش هنوز محتوایی ثبت نشده است."))}
 }
-function appendTextWithImages(parent,n){let text=String(n.text||""),re=/\[\[NAVIS_IMAGE:([^\]]+)\]\]/g,last=0,match;while((match=re.exec(text))){if(match.index>last)parent.append(document.createTextNode(text.slice(last,match.index)));let media=(n.media||[]).find(m=>m.id===match[1]&&m.type==="image");if(media){let img=make("img","media inline-image");img.src=media.data;img.alt=media.name||nodeTitle(n);parent.append(img)}last=re.lastIndex}if(last<text.length)parent.append(document.createTextNode(text.slice(last)))}
+function appendTextWithImages(parent,n){let text=nodeText(n),re=/\[\[NAVIS_IMAGE:([^\]]+)\]\]/g,last=0,match;while((match=re.exec(text))){if(match.index>last)parent.append(document.createTextNode(text.slice(last,match.index)));let media=(n.media||[]).find(m=>m.id===match[1]&&m.type==="image");if(media){let img=make("img","media inline-image");img.src=media.data;img.alt=media.name||nodeTitle(n);parent.append(img)}last=re.lastIndex}if(last<text.length)parent.append(document.createTextNode(text.slice(last)))}
 function renderContent(n,withTitle=true){
  const panel=make("article","contentpanel");
  if(withTitle)panel.append(make("h2","",nodeTitle(n)));
- if(n.text){const p=make("div","contenttext");appendTextWithImages(p,n);panel.append(p)}
+ if(nodeText(n)){const p=make("div","contenttext");appendTextWithImages(p,n);panel.append(p)}
  (n.media||[]).filter(m=>!(m.type==="image"&&m.id&&(n.text||"").includes("[[NAVIS_IMAGE:"+m.id+"]]"))).forEach(m=>{
   if(!m||!m.data)return;
   const tag=m.type==="image"?"img":m.type==="audio"?"audio":"video";
@@ -98,6 +104,7 @@ function renderContent(n,withTitle=true){
  });
  $("reader").append(panel);
 }
+$("searchInput").addEventListener("input",render);
 $("back").addEventListener("click",()=>{if(stack.length){stack.pop();render();window.scrollTo({top:0,behavior:"smooth"})}});
 $("home").addEventListener("click",()=>{stack=[];render();window.scrollTo({top:0,behavior:"smooth"})});
 document.title=B.title||appName;render();
