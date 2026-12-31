@@ -65,15 +65,27 @@ function nodeTitle(n){return String(n?.title||"بدون عنوان")}
 function setText(el,value){el.textContent=value||""}
 function make(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function current(){return stack.length?stack[stack.length-1]:null}
-function nodeChildren(n){return Array.isArray(n?.children)?n.children:(Array.isArray(n?.subchapters)?n.subchapters:[])}
-function nodeText(n){return String(n?.text??n?.content??n?.body??"")}
-function breadcrumb(){return stack.map(nodeTitle).join("  ‹  ")||"کتابخانه"}
+function nodeChildren(n){
+ if(!n)return Array.isArray(B.chapters)?B.chapters:(Array.isArray(B.sections)?B.sections:[]);
+ for(const key of ["children","subchapters","sections","topics","items"]) if(Array.isArray(n[key])) return n[key];
+ return [];
+}
+function nodeText(n){return String(n?.text??n?.content??n?.body??n?.html??"")}
+function breadcrumb(){return stack.map(nodeTitle).join("  ‹  ")||"فهرست فصل‌ها"}
 function render(){
- const n=current(), children=n?nodeChildren(n):(Array.isArray(B.chapters)?B.chapters:(Array.isArray(B.sections)?B.sections:[]));
+ const n=current(), children=nodeChildren(n), hasChildren=children.length>0;
  const search=$("searchInput");search.hidden=!!n;
  const query=!n?search.value.trim().toLocaleLowerCase():"";
  let entries=children.map(child=>({node:child,path:[child]}));
- if(query){entries=[];const walk=(nodes,path=[])=>nodes.forEach(item=>{const next=[...path,item];if(nodeTitle(item).toLocaleLowerCase().includes(query))entries.push({node:item,path:next});walk(nodeChildren(item),next)});walk(children)}
+ if(query){
+  entries=[];
+  const walk=(nodes,path=[])=>nodes.forEach(item=>{
+   const next=[...path,item];
+   if(nodeTitle(item).toLocaleLowerCase().includes(query))entries.push({node:item,path:next});
+   walk(nodeChildren(item),next);
+  });
+  walk(children);
+ }
  $("back").disabled=stack.length===0;
  setText($("barTitle"),B.title||appName);setText($("crumb"),breadcrumb());
  $("hero").replaceChildren();
@@ -81,46 +93,61 @@ function render(){
   if(B.cover){const im=make("img","cover");im.src=B.cover;im.alt="جلد کتاب";$("hero").append(im)}
   $("hero").append(make("h1","",B.title||appName));
   if(B.description)$("hero").append(make("p","",B.description));
-  if(B.author)$("hero").append(make("p","", "نویسنده: "+B.author));
+  if(B.author)$("hero").append(make("p","","نویسنده: "+B.author));
  }else{
   $("hero").append(make("h1","",nodeTitle(n)));
   if(n.summary||n.description)$("hero").append(make("p","",n.summary||n.description));
  }
- setText($("sectionTitle"),n?"زیرمجموعه‌ها":"فهرست مطالب");
- setText($("sectionCount"),children.length?children.length+" مورد":"");
+ const listPage=!n||hasChildren;
+ setText($("sectionTitle"),!n?"فصل‌های کتاب":hasChildren?"زیر فصل‌ها":"متن موضوع");
+ setText($("sectionCount"),listPage?(query?entries.length:children.length)+" مورد":"");
  $("cards").replaceChildren();$("reader").replaceChildren();
- if(n&&(nodeText(n)||n.media?.length))renderContent(n,false);
- entries.forEach(({node:child,path},i)=>{
-  const colors=palettes[i%palettes.length],btn=make("button","glasscard");
-  btn.type="button";btn.style.setProperty("--c1",colors[0]);btn.style.setProperty("--c2",colors[1]);
-  const main=make("span","cardmain");
-  main.append(make("span","cardtitle",nodeTitle(child)));
-  const count=nodeChildren(child).length;
-  main.append(make("span","cardmeta",query?path.map(nodeTitle).join("  ‹  "):(count?count+" زیرموضوع":"برای مطالعه انتخاب کنید")));
-  btn.append(main,make("span","arrow","‹"));
-  btn.addEventListener("click",()=>{stack=query?path.slice():[...stack,child];search.value="";render();window.scrollTo({top:0,behavior:"smooth"})});
-  $("cards").append(btn);
- });
- if(!entries.length&&!n){$("cards").append(make("div","empty",query?"عنوانی با این عبارت پیدا نشد.":"این کتاب هنوز فهرستی ندارد."))}
- if(n&&!nodeChildren(n).length&&!nodeText(n)&&!n.media?.length){$("reader").append(make("div","empty","برای این بخش هنوز محتوایی ثبت نشده است."))}
+ if(listPage){
+  entries.forEach(({node:child,path},i)=>{
+   const btn=make("button","glasscard");btn.type="button";
+   const main=make("span","cardmain");
+   main.append(make("span","cardtitle",nodeTitle(child)));
+   const count=nodeChildren(child).length;
+   main.append(make("span","cardmeta",query?path.map(nodeTitle).join("  ‹  "):(count?count+" زیر فصل":"برای مشاهده متن انتخاب کنید")));
+   btn.append(main,make("span","arrow","‹"));
+   btn.addEventListener("click",()=>{
+    stack=query?[...stack,...path]:[...stack,child];
+    search.value="";render();window.scrollTo({top:0,behavior:"auto"});
+   });
+   $("cards").append(btn);
+  });
+  if(!entries.length)$("cards").append(make("div","empty",query?"موردی با این عنوان پیدا نشد.":(!n?"هنوز فصلی به این کتاب اضافه نشده است.":"برای این فصل زیر‌فصلی ثبت نشده است.")));
+ }else{
+  renderContent(n,true);
+ }
 }
-function appendTextWithImages(parent,n){let text=nodeText(n),re=/\[\[NAVIS_IMAGE:([^\]]+)\]\]/g,last=0,match;while((match=re.exec(text))){if(match.index>last)parent.append(document.createTextNode(text.slice(last,match.index)));let media=(n.media||[]).find(m=>m.id===match[1]&&m.type==="image");if(media){let img=make("img","media inline-image");img.src=media.data;img.alt=media.name||nodeTitle(n);parent.append(img)}last=re.lastIndex}if(last<text.length)parent.append(document.createTextNode(text.slice(last)))}
+function appendTextWithImages(parent,n){
+ let text=nodeText(n),re=/\\[\\[NAVIS_IMAGE:([^\\]]+)\\]\\]/g,last=0,match;
+ while((match=re.exec(text))){
+  if(match.index>last)parent.append(document.createTextNode(text.slice(last,match.index)));
+  let media=(n.media||[]).find(m=>m.id===match[1]&&m.type==="image");
+  if(media){let img=make("img","media inline-image");img.src=media.data;img.alt=media.name||nodeTitle(n);parent.append(img)}
+  last=re.lastIndex;
+ }
+ if(last<text.length)parent.append(document.createTextNode(text.slice(last)));
+}
 function renderContent(n,withTitle=true){
  const panel=make("article","contentpanel");
  if(withTitle)panel.append(make("h2","",nodeTitle(n)));
  if(nodeText(n)){const p=make("div","contenttext");appendTextWithImages(p,n);panel.append(p)}
- (n.media||[]).filter(m=>!(m.type==="image"&&m.id&&(n.text||"").includes("[[NAVIS_IMAGE:"+m.id+"]]"))).forEach(m=>{
+ (n.media||[]).filter(m=>!(m.type==="image"&&m.id&&nodeText(n).includes("[[NAVIS_IMAGE:"+m.id+"]]"))).forEach(m=>{
   if(!m||!m.data)return;
   const tag=m.type==="image"?"img":m.type==="audio"?"audio":"video";
   const el=make(tag,"media "+(m.type||""));
   el.src=m.data;if(m.type==="image")el.alt=m.alt||nodeTitle(n);else{el.controls=true;el.preload="metadata"}
   panel.append(el);
  });
+ if(!nodeText(n)&&!(n.media||[]).some(m=>m.data))panel.append(make("div","empty","برای این زیر فصل هنوز متنی ثبت نشده است."));
  $("reader").append(panel);
 }
 $("searchInput").addEventListener("input",render);
-$("back").addEventListener("click",()=>{if(stack.length){stack.pop();render();window.scrollTo({top:0,behavior:"smooth"})}});
-$("home").addEventListener("click",()=>{stack=[];render();window.scrollTo({top:0,behavior:"smooth"})});
+$("back").addEventListener("click",()=>{if(stack.length){stack.pop();render();window.scrollTo({top:0,behavior:"auto"})}});
+$("home").addEventListener("click",()=>{stack=[];render();window.scrollTo({top:0,behavior:"auto")});
 document.title=B.title||appName;
 try { render(); }
 catch(error) {
