@@ -7,6 +7,7 @@ if(!/^[1-9][0-9]{0,5}$/.test(versionCode))throw Error("Invalid version code");
 const book=JSON.parse(fs.readFileSync(bookPath,"utf8"));
 if(!book||!Array.isArray(book.chapters))throw Error("Invalid Navis book JSON");
 const data=JSON.stringify(book).replace(/</g,"\\u003c").replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029");
+const safeAppName=JSON.stringify(appName).replace(/</g,"\\u003c");
 const color=String(book.color||"#665de0").replace(/[^#a-fA-F0-9]/g,"").slice(0,7)||"#665de0";
 const html=[
 '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="'+color+'"><title>'+appName.replace(/[<>&"]/g,"")+'</title>',
