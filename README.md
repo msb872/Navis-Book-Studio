@@ -30,15 +30,27 @@ The workflow in `.github/workflows/pages.yml` publishes the static app from the 
 ## Android Studio app
 The Capacitor wrapper builds the Navis Book Studio authoring app. The workflow in `.github/workflows/android-apk.yml` creates a debug APK artifact for the studio.
 
-## Dedicated APK for each authored book
-Per-book APK generation is a separate build pipeline and is not yet enabled by this commit. The required next stage is an Android reader template that packages one exported book and its media offline, with a unique Android application ID per book. A secure build broker or authenticated service is required to trigger remote builds; a GitHub token must never be embedded in the public GitHub Pages JavaScript. Updates to an already-published book must preserve its package ID, signing identity and versioning so Android can install them as updates.
+## Per-book Android APK workflow
+A dedicated offline Android reader template and GitHub Actions workflow are now included.
 
-## Next stages
-1. Rich text editing, tables, links, footnotes and nested chapter reordering
-2. EPUB export and improved print/PDF layout
-3. Dedicated offline Android reader template
-4. Secure per-book APK build requests and artifact delivery
-5. Signing and stable update workflow for each book
+1. In the app's **Output & Publish** tab, choose **Download book file for APK**.
+2. Upload the downloaded JSON backup into the repository's `books/` folder (for example, `books/my-book.json`).
+3. Open **Actions → Build Android APK for a Book → Run workflow**.
+4. Enter the JSON path, a unique Android application ID, the display name and version code.
+5. When the workflow completes, download the APK from its **Artifacts** section.
+
+The generated reader packages the book text and embedded media for offline reading. The public Pages app does not contain a GitHub token; the upload and workflow start are deliberately performed through the authenticated GitHub interface.
+
+The current workflow creates a debug-signed APK. For reliable updates to an already-installed book, a protected release keystore and signing configuration are still required. Keep the same application ID and signing key for that book, and increase the version code for each update. Do not commit a keystore or access token.
+
+## Publishing features
+- Per-book JSON package for Android builds
+- GitHub Actions build workflow for standalone offline reader APKs
+- EPUB export with chapter text, cover and embedded media
+- Print-ready HTML opened separately for complete-book printing / Save as PDF
+- Standalone HTML export with embedded media
+- Per-book and full-library JSON backup / restore
+
 
 ## Build notes
 Never commit a release keystore or access token. The current Android workflow produces a debug APK; a distributable signed release requires a protected signing setup.
