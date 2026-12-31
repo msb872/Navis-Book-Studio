@@ -147,7 +147,7 @@ function renderContent(n,withTitle=true){
 }
 $("searchInput").addEventListener("input",render);
 $("back").addEventListener("click",()=>{if(stack.length){stack.pop();render();window.scrollTo({top:0,behavior:"auto"})}});
-$("home").addEventListener("click",()=>{stack=[];render();window.scrollTo({top:0,behavior:"auto"});
+$("home").addEventListener("click",()=>{stack=[];render();window.scrollTo({top:0,behavior:"auto"});});
 document.title=B.title||appName;
 try { render(); }
 catch(error) {
