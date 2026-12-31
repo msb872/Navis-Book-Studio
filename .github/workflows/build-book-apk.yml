@@ -59,7 +59,7 @@ jobs:
         run: ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Navis-Book-${{ github.run_number }}-APK
+          name: Navis-Book-Reader-${{ github.run_number }}-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
