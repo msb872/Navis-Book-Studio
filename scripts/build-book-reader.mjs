@@ -84,11 +84,12 @@ function render(){
  if(!children.length&&!n){$("cards").append(make("div","empty","این کتاب هنوز فهرستی ندارد."))}
  if(n&&!children.length&&!n.text&&!n.media?.length){$("reader").append(make("div","empty","برای این بخش هنوز محتوایی ثبت نشده است."))}
 }
+function appendTextWithImages(parent,n){let text=String(n.text||""),re=/\[\[NAVIS_IMAGE:([^\]]+)\]\]/g,last=0,match;while((match=re.exec(text))){if(match.index>last)parent.append(document.createTextNode(text.slice(last,match.index)));let media=(n.media||[]).find(m=>m.id===match[1]&&m.type==="image");if(media){let img=make("img","media inline-image");img.src=media.data;img.alt=media.name||nodeTitle(n);parent.append(img)}last=re.lastIndex}if(last<text.length)parent.append(document.createTextNode(text.slice(last)))}
 function renderContent(n,withTitle=true){
  const panel=make("article","contentpanel");
  if(withTitle)panel.append(make("h2","",nodeTitle(n)));
- if(n.text){const p=make("div","contenttext",n.text);panel.append(p)}
- (n.media||[]).forEach(m=>{
+ if(n.text){const p=make("div","contenttext");appendTextWithImages(p,n);panel.append(p)}
+ (n.media||[]).filter(m=>!(m.type==="image"&&m.id&&(n.text||"").includes("[[NAVIS_IMAGE:"+m.id+"]]"))).forEach(m=>{
   if(!m||!m.data)return;
   const tag=m.type==="image"?"img":m.type==="audio"?"audio":"video";
   const el=make(tag,"media "+(m.type||""));
