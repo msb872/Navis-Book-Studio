@@ -11,6 +11,19 @@ const book = payload.book || payload;
 if (!book || !Array.isArray(book.chapters)) throw Error("Invalid Navis book JSON");
 const data = JSON.stringify(book).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
 const safeAppName = JSON.stringify(appName).replace(/</g, "\\u003c");
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function fallbackNodes(nodes) {
+  return (nodes || []).map(node => {
+    const title = escapeHtml(node.title || "بدون عنوان");
+    const body = escapeHtml(node.text ?? node.content ?? node.body ?? "");
+    const kids = fallbackNodes(Array.isArray(node.children) ? node.children : node.subchapters);
+    return '<div style="margin:12px 0;padding:14px;border:1px solid #cbd5e1;border-radius:14px;background:#fff;color:#182238">' +
+      '<strong style="display:block;font-size:15px">' + title + '</strong>' +
+      (body ? '<p style="white-space:pre-wrap;line-height:2;margin:8px 0">' + body + '</p>' : '') +
+      (kids ? '<div style="margin-right:14px">' + kids + '</div>' : '') + '</div>';
+  }).join("");
+}
+const fallbackToc = fallbackNodes(book.chapters);
 const color = String(book.color || "#665de0").replace(/[^#a-fA-F0-9]/g, "").slice(0, 7) || "#665de0";
 const html = `<!doctype html>
 <html lang="fa" dir="rtl">
@@ -39,7 +52,7 @@ button{font:inherit}.app{max-width:820px;min-height:100vh;margin:auto;padding:en
 </style></head>
 <body><div class="app">
 <header class="topbar"><button class="navbtn" id="back" aria-label="بازگشت">‹</button><div class="brand"><strong id="barTitle"></strong><div class="crumb" id="crumb">کتابخانه</div></div><button class="navbtn" id="home" aria-label="صفحه اصلی">⌂</button></header>
-<section class="hero" id="hero"></section><section><input id="searchInput" class="searchbox" type="search" placeholder="جستجو در عنوان فصل‌ها و زیر‌فصل‌ها..." autocomplete="off"><div class="sectionhead"><h2 id="sectionTitle">فهرست مطالب</h2><span class="count" id="sectionCount"></span></div><div class="cards" id="cards"></div><div id="reader"></div></section>
+<section class="hero" id="hero"><h1>${escapeHtml(book.title || appName)}</h1><p>${escapeHtml(book.description || "")}</p></section><section><input id="searchInput" class="searchbox" type="search" placeholder="جستجو در عنوان فصل‌ها و زیر‌فصل‌ها..." autocomplete="off"><div class="sectionhead"><h2 id="sectionTitle">فهرست مطالب</h2><span class="count" id="sectionCount"></span></div><div class="cards" id="cards">${fallbackToc || '<div class="empty">این کتاب هنوز فهرستی ندارد.</div>'}</div><div id="reader"></div></section>
 <footer class="footer">نسخه آفلاین کتاب · Navis Book Studio</footer></div>
 <script>
 const B=${data};
@@ -107,7 +120,14 @@ function renderContent(n,withTitle=true){
 $("searchInput").addEventListener("input",render);
 $("back").addEventListener("click",()=>{if(stack.length){stack.pop();render();window.scrollTo({top:0,behavior:"smooth"})}});
 $("home").addEventListener("click",()=>{stack=[];render();window.scrollTo({top:0,behavior:"smooth"})});
-document.title=B.title||appName;render();
+document.title=B.title||appName;
+try { render(); }
+catch(error) {
+ const box=$("reader");box.replaceChildren();
+ const message=make("div","empty","خطا در نمایش کتاب: "+String(error?.message||error));
+ box.append(message);
+ console.error("Navis reader render error",error);
+}
 </script></body></html>`;
 fs.mkdirSync("www", { recursive: true });
 fs.writeFileSync("www/index.html", html, "utf8");
