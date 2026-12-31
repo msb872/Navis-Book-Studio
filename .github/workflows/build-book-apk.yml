@@ -47,7 +47,7 @@ jobs:
       - name: Install Capacitor
         run: npm install
       - name: Generate offline book reader
-        run: node scripts/build-book-reader.mjs "${{ inputs.book_file }}" "${{ inputs.app_id }}" "${{ inputs.app_name }}" "${{ inputs.version_code }}"
+        run: node scripts/build-book-reader.mjs "${{ inputs.book_file || 'books/book1.json' }}" "${{ inputs.app_id || 'com.msb872.books.book1' }}" "${{ inputs.app_name || 'Navis Book 1' }}" "${{ inputs.version_code || '1' }}"
       - name: Add Android
         run: npx cap add android
       - name: Sync Android
