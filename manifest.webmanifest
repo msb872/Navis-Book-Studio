@@ -1,0 +1,10 @@
+{
+  "name": "Navis Book Studio",
+  "short_name": "Navis Studio",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#111827",
+  "lang": "fa",
+  "dir": "rtl"
+}
