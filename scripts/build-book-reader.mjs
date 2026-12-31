@@ -4,7 +4,8 @@ if(!bookPath||!/^books\/[a-zA-Z0-9._-]+\.json$/.test(bookPath))throw Error("book
 if(!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*){1,5}$/.test(appId||""))throw Error("Invalid Android application ID");
 if(!appName||appName.length>50)throw Error("App name is required (max 50 characters)");
 if(!/^[1-9][0-9]{0,5}$/.test(versionCode))throw Error("Invalid version code");
-const book=JSON.parse(fs.readFileSync(bookPath,"utf8"));
+const payload=JSON.parse(fs.readFileSync(bookPath,"utf8"));
+const book=payload.book||payload;
 if(!book||!Array.isArray(book.chapters))throw Error("Invalid Navis book JSON");
 const data=JSON.stringify(book).replace(/</g,"\\u003c").replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029");
 const safeAppName=JSON.stringify(appName).replace(/</g,"\\u003c");
