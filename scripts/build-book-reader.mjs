@@ -41,13 +41,13 @@ button{font:inherit}.app{max-width:820px;min-height:100vh;margin:auto;padding:en
 .hero:after{content:"";position:absolute;width:210px;height:210px;border:1px solid rgba(255,255,255,.13);border-radius:50%;left:-72px;top:-100px;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025)}
 .cover{display:block;width:88px;height:88px;object-fit:cover;border-radius:22px;margin:0 0 14px;border:1px solid rgba(255,255,255,.45);box-shadow:0 10px 24px rgba(0,0,0,.22)}
 .hero h1{position:relative;z-index:1;font-size:25px;line-height:1.55;margin:0 0 5px}.hero p{position:relative;z-index:1;color:#e2e8f5;font-size:13px;line-height:2;margin:0}.sectionhead{display:flex;align-items:center;justify-content:space-between;color:#fff;margin:0 2px 13px}.sectionhead h2{font-size:16px;margin:0}.count{font-size:11px;color:#d1d9e8}
-.cards{display:flex;flex-direction:column;gap:12px;width:100%}.glasscard{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:68px;padding:15px 17px;border:1px solid #d6deea;border-radius:16px;text-align:right;color:#17243a;background:#fff;box-shadow:0 5px 15px rgba(0,0,0,.16);cursor:pointer;transition:transform .18s ease,filter .18s ease}
+.cards{display:flex;flex-direction:column;gap:8px;width:100%;padding:2px 0}.glasscard{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 15px;border:1px solid #e1e6ee;border-radius:12px;text-align:right;color:#17243a;background:#fff;box-shadow:0 2px 7px rgba(10,24,48,.10);cursor:pointer;transition:background .15s ease,transform .15s ease}.cardmain{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}.cardtitle{font-size:15px;font-weight:700;line-height:1.8;margin:0;color:#1e293b}.cardmeta{font-size:11px;line-height:1.7;color:#64748b;margin:0}.arrow{font-size:21px;color:var(--accent);font-weight:700;flex:0 0 auto}.glasscard:active{transform:scale(.99);background:#f8fafc}
 .glasscard:before{content:none}
 .glasscard:after{content:none}
-.glasscard:active{transform:scale(.975);filter:brightness(1.12)}.cardtop{display:flex;align-items:center;justify-content:space-between}.cardicon{display:none}.arrow{font-size:24px;color:var(--accent);font-weight:700}.cardtitle{font-size:16px;font-weight:700;line-height:1.9;margin:0;color:#17243a}.cardmeta{font-size:12px;color:#52627a;margin:0 0 0 auto}.searchbox{width:100%;margin:0 0 14px;padding:13px 15px;border:1px solid rgba(255,255,255,.3);border-radius:15px;background:rgba(255,255,255,.13);color:#fff;font:inherit;outline:none}.searchbox::placeholder{color:#d0d8e8}.searchbox:focus{border-color:#fff;background:rgba(255,255,255,.2)} 
+.glasscard:active{transform:scale(.975);filter:brightness(1.12)}.cardtop{display:flex;align-items:center;justify-content:space-between}.cardicon{display:none}.arrow{font-size:24px;color:var(--accent);font-weight:700}.searchbox{width:100%;margin:0 0 14px;padding:13px 15px;border:1px solid rgba(255,255,255,.3);border-radius:15px;background:rgba(255,255,255,.13);color:#fff;font:inherit;outline:none}.searchbox::placeholder{color:#d0d8e8}.searchbox:focus{border-color:#fff;background:rgba(255,255,255,.2)} 
 .contentpanel{margin:10px 0 18px;padding:22px 19px;border-radius:24px;background:rgba(255,255,255,.96);box-shadow:0 16px 42px rgba(0,0,0,.22);line-height:2.15;overflow-wrap:anywhere}.contentpanel h1,.contentpanel h2,.contentpanel h3{color:#182238;line-height:1.7}.contentpanel h2{font-size:20px;margin:0 0 12px}.contenttext{white-space:pre-wrap;font-size:15px;color:#334155}.media{display:block;max-width:100%;height:auto;margin:16px auto;border-radius:14px}.media.audio{width:100%}.media.video{width:100%;max-height:380px;background:#101827}.empty{padding:22px;text-align:center;border:1px dashed rgba(255,255,255,.35);border-radius:18px;color:#d7dfed}
 .footer{text-align:center;color:rgba(255,255,255,.58);font-size:10px;padding:28px 0 8px}
-@media(max-width:390px){.app{padding-left:12px;padding-right:12px}.cards{gap:10px}.glasscard{min-height:64px;padding:13px 14px}.hero{padding:20px 17px}.cardtitle{font-size:15px}}
+@media(max-width:390px){.app{padding-left:12px;padding-right:12px}.cards{gap:7px}.glasscard{min-height:60px;padding:11px 13px}.hero{padding:20px 17px}}
 @media(min-width:620px){.cards{max-width:100%}.glasscard{min-height:68px}}
 </style></head>
 <body><div class="app">
@@ -93,10 +93,11 @@ function render(){
  entries.forEach(({node:child,path},i)=>{
   const colors=palettes[i%palettes.length],btn=make("button","glasscard");
   btn.type="button";btn.style.setProperty("--c1",colors[0]);btn.style.setProperty("--c2",colors[1]);
-  const top=make("span","cardtop");top.append(make("span","cardicon",icons[i%icons.length]),make("span","arrow","‹"));
-  btn.append(top,make("span","cardtitle",nodeTitle(child)));
+  const main=make("span","cardmain");
+  main.append(make("span","cardtitle",nodeTitle(child)));
   const count=nodeChildren(child).length;
-  btn.append(make("span","cardmeta",query?path.map(nodeTitle).join("  ‹  "):(count?count+" زیرمجموعه":"مشاهده محتوا")));
+  main.append(make("span","cardmeta",query?path.map(nodeTitle).join("  ‹  "):(count?count+" زیرموضوع":"برای مطالعه انتخاب کنید")));
+  btn.append(main,make("span","arrow","‹"));
   btn.addEventListener("click",()=>{stack=query?path.slice():[...stack,child];search.value="";render();window.scrollTo({top:0,behavior:"smooth"})});
   $("cards").append(btn);
  });
