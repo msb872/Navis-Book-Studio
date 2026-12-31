@@ -36,6 +36,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - name: Check reader builder syntax
+        run: node --check scripts/build-book-reader.mjs
       - name: Install Capacitor
         run: npm install
       - name: Generate offline book reader
