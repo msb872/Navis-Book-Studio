@@ -104,13 +104,15 @@ $("language").onclick=()=>{lang=lang==="fa"?"en":"fa";document.documentElement.l
  function downloadJSON(data,name){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
  function newBook(){book=fresh();book.title="کتاب جدید";activeId=makeId();selected=null;localStorage.setItem(ACTIVE_KEY,activeId);putRecord({id:activeId,book:clone(book),updatedAt:Date.now()}).then(async()=>{records=await allRecords();tree();show();refreshLibrary();document.getElementById("libraryModal").classList.remove("show");document.querySelector('[data-tab="edit"]').click()})}
  function standaloneHTML(b){
-   const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-   let body='<h1>'+esc(b.title)+'</h1><p>'+esc(b.description)+'</p>';
-   if(b.cover)body+='<img class="cover" src="'+b.cover+'">';
-   (b.chapters||[]).forEach((c,i)=>{body+='<section><h2>'+esc((i+1)+". "+c.title)+'</h2><p>'+esc(c.text).replace(/\n/g,"<br>")+'</p>';(c.media||[]).forEach(m=>{body+=m.type==="image"?'<img src="'+m.data+'">':m.type==="audio"?'<audio controls src="'+m.data+'"></audio>':'<video controls src="'+m.data+'"></video>'});(c.children||[]).forEach((s,j)=>{body+='<h3>'+esc((i+1)+"."+(j+1)+" "+s.title)+'</h3><p>'+esc(s.text).replace(/\n/g,"<br>")+'</p>';(s.media||[]).forEach(m=>{body+=m.type==="image"?'<img src="'+m.data+'">':m.type==="audio"?'<audio controls src="'+m.data+'"></audio>':'<video controls src="'+m.data+'"></video>'})});body+='</section>'});
-   return '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(b.title)+'</title><style>body{font:17px/2 system-ui;max-width:850px;margin:30px auto;padding:20px;color:#202638}img,video{max-width:100%;height:auto}audio{width:100%}section{border-bottom:1px solid #ddd;padding:20px 0}.cover{max-height:300px;object-fit:contain}</style><body>'+body+'</body></html>';
- }
- function bind(id,fn){document.getElementById(id).addEventListener("click",fn)}
+    const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    const inlineText=n=>{let value=String(n.text||""),re=/\[\[NAVIS_IMAGE:([^\]]+)\]\]/g,last=0,out="",m;while((m=re.exec(value))){out+=esc(value.slice(last,m.index)).replace(/\n/g,"<br>");const img=(n.media||[]).find(x=>x.id===m[1]&&x.type==="image");if(img)out+='<img class="inline-image" src="'+img.data+'" alt="'+esc(img.name)+'">';last=re.lastIndex}return out+esc(value.slice(last)).replace(/\n/g,"<br>")};
+    const mediaHtml=n=>(n.media||[]).filter(m=>!(m.type==="image"&&m.id&&(n.text||"").includes("[[NAVIS_IMAGE:"+m.id+"]]"))).map(m=>m.type==="image"?'<img src="'+m.data+'">':m.type==="audio"?'<audio controls src="'+m.data+'"></audio>':'<video controls src="'+m.data+'"></video>').join("");
+    let body='<h1>'+esc(b.title)+'</h1><p>'+esc(b.description)+'</p>';
+    if(b.cover)body+='<img class="cover" src="'+b.cover+'">';
+    (b.chapters||[]).forEach((c,i)=>{body+='<section><h2>'+esc((i+1)+". "+c.title)+'</h2><div class="chapter-text">'+inlineText(c)+'</div>'+mediaHtml(c);(c.children||[]).forEach((s,j)=>{body+='<h3>'+esc((i+1)+"."+(j+1)+" "+s.title)+'</h3><div class="chapter-text">'+inlineText(s)+'</div>'+mediaHtml(s)});body+='</section>'});
+    return '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(b.title)+'</title><style>body{font:17px/2 system-ui;max-width:850px;margin:30px auto;padding:20px;color:#202638}img,video{max-width:100%;height:auto}.inline-image{display:block;margin:16px auto;border-radius:10px}audio{width:100%}section{border-bottom:1px solid #ddd;padding:20px 0}.cover{max-height:300px;object-fit:contain}</style><body>'+body+'</body></html>';
+  }
+  function bind(id,fn){document.getElementById(id).addEventListener("click",fn)}
  bind("openLibrary",async()=>{records=await allRecords();refreshLibrary();document.getElementById("libraryModal").classList.add("show")});
  bind("closeLibrary",()=>document.getElementById("libraryModal").classList.remove("show"));
  bind("libraryNew",newBook);
