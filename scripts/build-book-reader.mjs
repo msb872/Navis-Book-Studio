@@ -17,10 +17,10 @@ function fallbackNodes(nodes) {
     const title = escapeHtml(node.title || "بدون عنوان");
     const body = escapeHtml(node.text ?? node.content ?? node.body ?? "");
     const kids = fallbackNodes(Array.isArray(node.children) ? node.children : node.subchapters);
-    return '<div style="margin:12px 0;padding:14px;border:1px solid #cbd5e1;border-radius:14px;background:#fff;color:#182238">' +
+    return '<div style="display:block;width:100%;margin:10px 0;padding:14px 16px;border:1px solid #d6deea;border-radius:15px;background:#fff;color:#17243a;font-family:Tahoma, sans-serif">' +
       '<strong style="display:block;font-size:15px">' + title + '</strong>' +
       (body ? '<p style="white-space:pre-wrap;line-height:2;margin:8px 0">' + body + '</p>' : '') +
-      (kids ? '<div style="margin-right:14px">' + kids + '</div>' : '') + '</div>';
+      (kids ? '<div style="display:flex;flex-direction:column;gap:8px;margin:12px 0 0 0;padding-right:14px;border-right:3px solid #d7dfeb">' + kids + '</div>' : '') + '</div>';
   }).join("");
 }
 const fallbackToc = fallbackNodes(book.chapters);
@@ -41,14 +41,14 @@ button{font:inherit}.app{max-width:820px;min-height:100vh;margin:auto;padding:en
 .hero:after{content:"";position:absolute;width:210px;height:210px;border:1px solid rgba(255,255,255,.13);border-radius:50%;left:-72px;top:-100px;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025)}
 .cover{display:block;width:88px;height:88px;object-fit:cover;border-radius:22px;margin:0 0 14px;border:1px solid rgba(255,255,255,.45);box-shadow:0 10px 24px rgba(0,0,0,.22)}
 .hero h1{position:relative;z-index:1;font-size:25px;line-height:1.55;margin:0 0 5px}.hero p{position:relative;z-index:1;color:#e2e8f5;font-size:13px;line-height:2;margin:0}.sectionhead{display:flex;align-items:center;justify-content:space-between;color:#fff;margin:0 2px 13px}.sectionhead h2{font-size:16px;margin:0}.count{font-size:11px;color:#d1d9e8}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.glasscard{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:148px;padding:17px 15px;border:1px solid rgba(255,255,255,.36);border-radius:23px;text-align:right;color:white;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 12px 28px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.32);cursor:pointer;transition:transform .18s ease,filter .18s ease;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
-.glasscard:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(130deg,rgba(255,255,255,.28),transparent 46%,rgba(5,10,25,.15));}
-.glasscard:after{content:"";position:absolute;z-index:-1;width:145px;height:145px;left:-55px;bottom:-80px;border:1px solid rgba(255,255,255,.22);border-radius:50%;box-shadow:0 0 0 15px rgba(255,255,255,.06),0 0 0 31px rgba(255,255,255,.04)}
-.glasscard:active{transform:scale(.975);filter:brightness(1.12)}.cardtop{display:flex;align-items:center;justify-content:space-between}.cardicon{display:grid;place-items:center;width:39px;height:39px;border-radius:14px;background:rgba(255,255,255,.19);border:1px solid rgba(255,255,255,.3);font-size:21px;box-shadow:inset 0 1px rgba(255,255,255,.25)}.arrow{font-size:20px;color:rgba(255,255,255,.8)}.cardtitle{font-size:15px;font-weight:700;line-height:1.7;margin-top:17px}.cardmeta{font-size:10px;color:rgba(255,255,255,.78);margin-top:3px}.searchbox{width:100%;margin:0 0 14px;padding:13px 15px;border:1px solid rgba(255,255,255,.3);border-radius:15px;background:rgba(255,255,255,.13);color:#fff;font:inherit;outline:none}.searchbox::placeholder{color:#d0d8e8}.searchbox:focus{border-color:#fff;background:rgba(255,255,255,.2)} 
+.cards{display:flex;flex-direction:column;gap:12px;width:100%}.glasscard{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:68px;padding:15px 17px;border:1px solid #d6deea;border-radius:16px;text-align:right;color:#17243a;background:#fff;box-shadow:0 5px 15px rgba(0,0,0,.16);cursor:pointer;transition:transform .18s ease,filter .18s ease}
+.glasscard:before{content:none}
+.glasscard:after{content:none}
+.glasscard:active{transform:scale(.975);filter:brightness(1.12)}.cardtop{display:flex;align-items:center;justify-content:space-between}.cardicon{display:none}.arrow{font-size:24px;color:var(--accent);font-weight:700}.cardtitle{font-size:16px;font-weight:700;line-height:1.9;margin:0;color:#17243a}.cardmeta{font-size:12px;color:#52627a;margin:0 0 0 auto}.searchbox{width:100%;margin:0 0 14px;padding:13px 15px;border:1px solid rgba(255,255,255,.3);border-radius:15px;background:rgba(255,255,255,.13);color:#fff;font:inherit;outline:none}.searchbox::placeholder{color:#d0d8e8}.searchbox:focus{border-color:#fff;background:rgba(255,255,255,.2)} 
 .contentpanel{margin:10px 0 18px;padding:22px 19px;border-radius:24px;background:rgba(255,255,255,.96);box-shadow:0 16px 42px rgba(0,0,0,.22);line-height:2.15;overflow-wrap:anywhere}.contentpanel h1,.contentpanel h2,.contentpanel h3{color:#182238;line-height:1.7}.contentpanel h2{font-size:20px;margin:0 0 12px}.contenttext{white-space:pre-wrap;font-size:15px;color:#334155}.media{display:block;max-width:100%;height:auto;margin:16px auto;border-radius:14px}.media.audio{width:100%}.media.video{width:100%;max-height:380px;background:#101827}.empty{padding:22px;text-align:center;border:1px dashed rgba(255,255,255,.35);border-radius:18px;color:#d7dfed}
 .footer{text-align:center;color:rgba(255,255,255,.58);font-size:10px;padding:28px 0 8px}
-@media(max-width:390px){.app{padding-left:12px;padding-right:12px}.cards{gap:10px}.glasscard{min-height:138px;padding:14px 12px}.hero{padding:20px 17px}.cardtitle{font-size:14px}}
-@media(min-width:620px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.glasscard{min-height:165px}}
+@media(max-width:390px){.app{padding-left:12px;padding-right:12px}.cards{gap:10px}.glasscard{min-height:64px;padding:13px 14px}.hero{padding:20px 17px}.cardtitle{font-size:15px}}
+@media(min-width:620px){.cards{max-width:100%}.glasscard{min-height:68px}}
 </style></head>
 <body><div class="app">
 <header class="topbar"><button class="navbtn" id="back" aria-label="بازگشت">‹</button><div class="brand"><strong id="barTitle"></strong><div class="crumb" id="crumb">کتابخانه</div></div><button class="navbtn" id="home" aria-label="صفحه اصلی">⌂</button></header>
