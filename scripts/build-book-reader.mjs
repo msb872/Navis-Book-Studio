@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import vm from "node:vm";
 
 const [bookPath, appId, appName, versionCode = "1"] = process.argv.slice(2);
 if (!bookPath || !/^books\/[a-zA-Z0-9._-]+\.json$/.test(bookPath)) throw Error("book_file must be inside books/");
@@ -157,6 +158,10 @@ catch(error) {
  console.error("Navis reader render error",error);
 }
 </script></body></html>`;
+const embeddedScript = html.match(/<script>([\\s\\S]*?)<\\/script>/);
+if (!embeddedScript) throw new Error("Generated reader script is missing");
+new vm.Script(embeddedScript[1], { filename: "generated-book-reader.js" });
+console.log("Validated generated reader JavaScript syntax");
 fs.mkdirSync("www", { recursive: true });
 fs.writeFileSync("www/index.html", html, "utf8");
 fs.writeFileSync("capacitor.config.json", JSON.stringify({ appId, appName, webDir: "www", bundledWebRuntime: false }, null, 2) + "\n");
