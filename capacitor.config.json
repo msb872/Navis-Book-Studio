@@ -1,0 +1,6 @@
+{
+  "appId": "com.msb872.navisbookstudio",
+  "appName": "Navis Book Studio",
+  "webDir": ".",
+  "bundledWebRuntime": false
+}
