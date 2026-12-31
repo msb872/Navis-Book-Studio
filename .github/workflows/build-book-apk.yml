@@ -44,6 +44,8 @@ jobs:
         run: npx cap add android
       - name: Sync Android
         run: npx cap sync android
+      - name: Set Android version code
+        run: sed -i "s/versionCode 1/versionCode ${{ inputs.version_code }}/" android/app/build.gradle
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleDebug
