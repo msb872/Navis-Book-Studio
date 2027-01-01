@@ -105,17 +105,20 @@ function render(){
  $("cards").replaceChildren();$("reader").replaceChildren();
  if(listPage){
   entries.forEach(({node:child,path},i)=>{
-   const btn=make("button","glasscard");btn.type="button";
+   const btn=make("div","glasscard");
+   const open=make("button","cardopen");open.type="button";
    const main=make("span","cardmain");
    main.append(make("span","cardtitle",nodeTitle(child)));
    const count=nodeChildren(child).length;
    main.append(make("span","cardmeta",query?path.map(nodeTitle).join("  ‹  "):(count?count+" زیر فصل":"برای مشاهده متن انتخاب کنید")));
-   btn.append(main,make("span","arrow","‹"));
-   btn.addEventListener("click",()=>{
+   open.append(main,make("span","arrow","‹"));
+   open.addEventListener("click",()=>{
     stack=query?[...stack,...path]:[...stack,child];
     search.value="";render();window.scrollTo({top:0,behavior:"auto"});
    });
-   $("cards").append(btn);
+   const share=make("button","sharebtn","↗");share.type="button";share.title="اشتراک‌گذاری این بخش";share.setAttribute("aria-label","اشتراک‌گذاری "+nodeTitle(child));
+   share.addEventListener("click",event=>{event.stopPropagation();shareNode(child)});
+   btn.append(open,share);$("cards").append(btn);
   });
   if(!entries.length)$("cards").append(make("div","empty",query?"موردی با این عنوان پیدا نشد.":(!n?"هنوز فصلی به این کتاب اضافه نشده است.":"برای این فصل زیر‌فصلی ثبت نشده است.")));
  }else{
@@ -132,8 +135,17 @@ function appendTextWithImages(parent,n){
  }
  if(last<text.length)parent.append(document.createTextNode(text.slice(last)));
 }
+async function shareNode(n){
+ const title=nodeTitle(n),body=nodeText(n),text=[B.title||appName,title,body].filter(Boolean).join("\n\n");
+ try{
+  if(navigator.share){await navigator.share({title,text});return}
+  if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);alert("متن این بخش کپی شد؛ اکنون می‌توانید آن را ارسال کنید.");return}
+  window.prompt("متن این بخش را کپی و ارسال کنید:",text);
+ }catch(error){if(error?.name!=="AbortError")window.prompt("متن این بخش را کپی و ارسال کنید:",text)}
+}
 function renderContent(n,withTitle=true){
  const panel=make("article","contentpanel");
+ const share=make("button","sharebtn","↗ اشتراک‌گذاری");share.type="button";share.style.marginBottom="12px";share.addEventListener("click",()=>shareNode(n));panel.append(share);
  if(withTitle)panel.append(make("h2","",nodeTitle(n)));
  if(nodeText(n)){const p=make("div","contenttext");appendTextWithImages(p,n);panel.append(p)}
  (n.media||[]).filter(m=>!(m.type==="image"&&m.id&&nodeText(n).includes("[[NAVIS_IMAGE:"+m.id+"]]"))).forEach(m=>{
