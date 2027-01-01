@@ -158,7 +158,7 @@ catch(error) {
  console.error("Navis reader render error",error);
 }
 </script></body></html>`;
-const embeddedScript = html.match(/<script>([\\s\\S]*?)<\\/script>/);
+const embeddedScript = html.match(/<script>([\s\S]*?)<\/script>/);
 if (!embeddedScript) throw new Error("Generated reader script is missing");
 new vm.Script(embeddedScript[1], { filename: "generated-book-reader.js" });
 console.log("Validated generated reader JavaScript syntax");
