@@ -136,7 +136,7 @@ function appendTextWithImages(parent,n){
  if(last<text.length)parent.append(document.createTextNode(text.slice(last)));
 }
 async function shareNode(n){
- const title=nodeTitle(n),body=nodeText(n),text=[B.title||appName,title,body].filter(Boolean).join("\n\n");
+ const title=nodeTitle(n),body=nodeText(n),text=[B.title||appName,title,body].filter(Boolean).join("\\n\\n");
  try{
   if(navigator.share){await navigator.share({title,text});return}
   if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);alert("متن این بخش کپی شد؛ اکنون می‌توانید آن را ارسال کنید.");return}
